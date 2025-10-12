@@ -111,11 +111,15 @@
         </div>
     </div>
 
-    <div id="calculator-screen" class="screen">
-        <header class="header">
-            <img id="header-logo" src="logo.png" alt="Logo da Empresa">
-            <div><h1 id="calc-main-title"></h1><p id="calc-subtitle" class="sub-heading"></p></div>
-        </header>
+	<div id="calculator-screen" class="screen">
+ 	<header class="header">
+   	 <img id="header-logo" src="https://i.imgur.com/jRbFaGJ.png" alt="Logo" width="700">
+    		<div class="header-text">
+     	 <h1 id="calc-main-title">Mosca minadora tomate</h1>
+      	<p id="calc-subtitle" class="sub-heading">Cálculo do NDE para amostragem</p>
+   	 </div>
+  	</header>
+
         <main class="main-content container">
             <section class="card">
                 <h2 id="form-title"></h2>
@@ -164,8 +168,8 @@
         const appState = { nde: null, lang: 'pt' };
         const translations = {
             'pt': {
-                calcMainTitle: 'Mosca Minadora em Tomate', calcSubtitle: 'Cálculo de NDE para Amostragem Sequencial', formTitle: 'Parâmetros para o Cálculo do NDE', yieldLabel: 'Produtividade (caixas/ha)', yieldOptionSystem: 'Usar valor do sistema (3000)', yieldOptionManual: 'Digitar manualmente', yieldPlaceholder: 'Digite a produção em caixas/ha', priceLabel: 'Preço (R$/caixa)', priceOptionSystem: 'Usar valor do sistema (R$ 50,00)', priceOptionManual: 'Digitar manualmente', pricePlaceholder: 'Digite o preço por caixa (R$)', techLabel: 'Tecnologia de Aplicação', techOptionSelect: 'Selecione uma opção', mainActionButton: 'Iniciar Amostragem Sequencial', validationError: 'Por favor, preencha todos os campos com valores válidos.', infoTitle: 'O que é o NDE?', infoText: 'O Nível de Dano Econômico (NDE) é a densidade da praga na qual o custo do controle se iguala ao prejuízo econômico que ela causaria. Esta ferramenta calcula o NDE para ser usado na amostragem sequencial.', footerText: '© Todos os direitos reservados.', backToLangSelect: 'Voltar para seleção de idioma',
-                seqMainTitle: 'Amostragem Sequencial de Wald', seqSamplingTitle: 'Amostragem', seqInfoText: 'Insira o número de minas/folíolo para cada planta amostrada. A decisão será recomendada assim que possível (mínimo de 6 amostras).', samplePlaceholder: 'Nº de minas', addBtn: 'Adicionar', correctBtn: 'Corrigir', resetBtn: 'Reiniciar amostragem', decisionControl: 'DECISÃO: Controlar a praga!', decisionNoControl: 'DECISÃO: Não controlar.', decisionContinue: 'Continue amostrando...', decisionMaxSamples: 'Máximo de amostras atingido. Decisão final:', seqChartTitle: 'Gráfico de Decisão', chartYAxis: 'Número Acumulado de Minas', chartXAxis: 'Número de Plantas Amostradas', statsText: 'Média: {avg} ({count} amostras)', backToCalculator: 'Voltar para Calculadora de NDE'
+                calcMainTitle: ' ', calcSubtitle: ' ', formTitle: 'Cálculo do NDE', yieldLabel: 'Produtividade (caixas/ha)', yieldOptionSystem: 'Usar valor do sistema (3000)', yieldOptionManual: 'Digitar manualmente', yieldPlaceholder: 'Digite a produção em caixas/ha', priceLabel: 'Preço (R$/caixa)', priceOptionSystem: 'Usar valor do sistema (R$ 50,00)', priceOptionManual: 'Digitar manualmente', pricePlaceholder: 'Digite o preço por caixa (R$)', techLabel: 'Tecnologia de Aplicação', techOptionSelect: 'Selecione uma opção', mainActionButton: 'Iniciar amostragem', validationError: 'Por favor, preencha todos os campos com valores válidos.', infoTitle: 'O que é o NDE?', infoText: 'O Nível de Dano Econômico (NDE) é a densidade da praga na qual o custo do controle se iguala ao prejuízo econômico que ela causaria. Esta ferramenta calcula o NDE para ser usado na amostragem sequencial.', footerText: '© Todos os direitos reservados.', backToLangSelect: 'Voltar para seleção de idioma',
+                seqMainTitle: 'Amostragem', seqSamplingTitle: '', seqInfoText: 'Insira o número de minas/folíolo para cada planta amostrada. A decisão será recomendada assim que possível.', samplePlaceholder: 'Nº de minas', addBtn: 'Adicionar', correctBtn: 'Corrigir', resetBtn: 'Reiniciar amostragem', decisionControl: 'DECISÃO: Controlar a praga!', decisionNoControl: 'DECISÃO: Não controlar.', decisionContinue: 'Continue amostrando...', decisionMaxSamples: 'Máximo de amostras atingido. Decisão final:', seqChartTitle: 'Gráfico de Decisão', chartYAxis: 'Número Acumulado de Minas', chartXAxis: 'Número de Plantas Amostradas', statsText: 'Média: {avg} ({count} amostras)', backToCalculator: 'Voltar para Calculadora de NDE'
             },
             'en': { /* English Translations */ }, 'es': { /* Spanish Translations */ }
         };
@@ -343,12 +347,10 @@
             const t = translations[appState.lang];
             const alpha = 0.10, beta = 0.10, k = 0.73;
             const m1 = appState.nde, m0 = m1 * 0.50;
-            const p0 = m0 / (m0 + k), p1 = m1 / (m1 + k);
-            const denominator = Math.log((p1 / p0) * ((1 - p0) / (1 - p1)));
-            const s = k * (Math.log((1 - p1) / (1 - p0)) / denominator);
-            const b0 = Math.log(beta / (1 - alpha)) / denominator;
-            const b1 = Math.log((1 - beta) / alpha) / denominator;
-            
+            const denominator = Math.log((m1 * (m0 + k)) / (m0 * (m1 + k)));
+            const b0 = Math.log(beta / (1-alpha)) / denominator;
+            const b1 = Math.log(((1 - beta) / alpha) / denominator);
+            const s = k * ((Math.log((m1+k) / (m0 + k)) / denominator));
             const list = document.getElementById('sampling-list');
             list.dataset.b0 = b0; list.dataset.b1 = b1; list.dataset.s = s;
 
